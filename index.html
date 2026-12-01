@@ -628,8 +628,9 @@ function headerFields(j,kind){
   if(kind==="cond") f.push(["Date:",h.condDate]);
   else if(kind==="wip") f.push(["Date:",h.wipDate||todayStr()]);
   else f.push(["Completion Date:",h.complDate||todayStr()]);
-  return f;
+  return f.filter(([,v])=>!isBlankField(v));   // "-" or empty → line left out of the report
 }
+function isBlankField(v){ const t=String(v==null?"":v).trim(); return t===""||/^[-–—]+$/.test(t)||/^n\/?a$/i.test(t); }
 function reportTitle(j,kind){
   const it=j.header.item||"Item";
   return kind==="cond"?[it,"Inspection","Condition Report"]:kind==="wip"?[it,"Work In Progress","Report"]:[it,"Completion","Report"];
