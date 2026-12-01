@@ -54,7 +54,10 @@ aside{background:var(--steel);color:#e8ebee;display:flex;flex-direction:column;m
 aside .btn:not(.primary){color:var(--ink)}
 main{min-width:0;min-height:0;display:flex;flex-direction:column}
 .topbar{display:flex;align-items:center;gap:12px;padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
-.topbar h1{font-size:17px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar h1{font-size:17px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:8px}
+.jobno-top{font:inherit;font-weight:700;color:inherit;background:transparent;border:1px dashed var(--line);border-radius:6px;padding:3px 6px;min-width:0;max-width:22ch}
+.jobno-top:hover,.jobno-top:focus{border-color:#b8860b;background:#fff;outline:none}
+.topdesc{overflow:hidden;text-overflow:ellipsis}
 .tabs{display:flex;gap:4px;background:#ecebe6;padding:3px;border-radius:9px}
 .tab{border:0;background:none;padding:6px 12px;border-radius:7px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .tab.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12);font-weight:600}
@@ -235,6 +238,22 @@ const TXT_BORE  = "Carry out line boring for the following holes to restore alig
 const TXT_NDT   = "All critical repair welds shall be subjected to NDT inspection using:";
 const NDT_ITEMS = ["Dye Penetrant / Spray Testing","Magnetic Particle Inspection (MPI)","Ultrasonic Testing (UT), where applicable"];
 const TXT_EXCL  = "Please note that all Bushes and GET (Ground Engaging Tools) components will be supplied by the Mine.";
+const RETIRED = { Bucket:["Replace the inner strips on top with 30 mm Hardox® 450.","Replace the damaged structural plate on the bottom side with 20mm Strenx® 700."] };
+/* Suggested line boring by machine model (editable after it is added) — from past condition reports */
+const BORE_SUGGEST = [
+  {id:"6060BH", label:"CAT 6060 BH — Bucket", re:/6060\s*-?\s*BH/i, rows:[[2,260,260],[2,355,330]]},
+  {id:"6030BHA",label:"CAT 6030 BH — Bucket (A)", re:/6030\s*-?\s*BH/i, rows:[[2,205,165],[2,260,205]]},
+  {id:"6030BHB",label:"CAT 6030 BH — Bucket (B)", rows:[[4,200,100],[4,230,130]]},
+  {id:"6015B",  label:"CAT 6015B BH — Bucket", re:/6015/i, rows:[[2,170,110],[2,150,110]]},
+  {id:"EX3600", label:"Hitachi EX3600 BH — Bucket", re:/3600/i, rows:[[4,200,100],[4,230,130]]},
+  {id:"EX1200", label:"Hitachi EX1200 BH — Bucket", re:/1200/i, rows:[[2,170,130],[2,190,140]]},
+  {id:"ZX870",  label:"Hitachi ZX870 BH — Bucket", re:/870/i, rows:[[2,170,100],[2,160,85]]},
+  {id:"ZX470",  label:"Hitachi ZX470 BH — Bucket", re:/470/i, rows:[[4,130,70]]},
+  {id:"6060FSV",label:"CAT 6060 FS — Visor", re:/6060\s*-?\s*FS/i, rows:[[2,205,170],[2,180,100]]},
+  {id:"6060FSB",label:"CAT 6060 FS — Backwall", rows:[[4,205,100],[4,140,100],[2,325,260]]},
+  {id:"6030FSV",label:"CAT 6030 FS — Visor", re:/6030\s*-?\s*FS/i, rows:[[2,170,230],[2,130,100]]},
+  {id:"6030FSB",label:"CAT 6030 FS — Backwall", rows:[[4,170,70],[2,260,260],[2,165,70]]},
+];
 const COMPONENTS = ["Visor","Backwall","Bucket","DB793D","DB777"];
 const COMP_LABEL = {Visor:"Visor",Backwall:"Backwall",Bucket:"Bucket Backhoe",DB793D:"Dump Body 793D",DB777:"Dump Body 777"};
 const FIXED_BORE_LEAD = "Carry out line boring for eight (8) holes to restore alignment and tolerances:";
@@ -262,14 +281,23 @@ const STATEMENTS = {
     "Replace the damaged connector edge 100 mm Strenx® 700 plates.",
     "Place new outer connector edge liners 30 mm Hardox® 450.",
     "Replace the damaged bottom part in the sides by 50 mm Strenx® 700 plates.",
-    "Replace ten (10) shrouds."],
+    "Replace ten (10) shrouds.",
+    "Replace the damaged right- and left-hand structural side plates with 50 mm Strenx® 700.",
+    "Replace the back edge with 50 mm Hardox® 450 plates.",
+    "Replace the Visor GET with new MTG-brand components.",
+    "Replace all the heel strips on both sides."],
   Backwall:[
     "Replace the damaged base plate with 20mm Strenx® 700.",
     "Replace the inner strips on top with 30 mm Hardox® 450.",
     "Replace the damaged structural plate on the bottom side with 20mm Strenx® 700.",
     "Place new liners on the new bottom back structural plate with 20 mm Hardox® 500 Tuf.",
     "Replace liners on the right and left sides with 20 mm Hardox® 500 Tuf.",
-    "Replace inner liners with Duroxite® 10/10."],
+    "Replace inner liners with Duroxite® 10/10.",
+    "Replace the cutting edge with 30 mm Hardox® 450.",
+    "Replace the back structural plate on the top side with 25 mm Strenx® 700.",
+    "Replace the RH and LH back side structural plates with 20 mm Strenx® 700.",
+    "Replace the damaged lifting lug with 30 mm Strenx® 700 plate.",
+    "Replace the lock pin plate with 2 threaded plates made from 30 mm Strenx® 700."],
   Bucket:[
     "Replace the existing lip with an MTG lip system, complete with all MTG (GET).",
     "Install an MTG GET Detection System for continuous monitoring of the (GET).",
@@ -281,8 +309,16 @@ const STATEMENTS = {
     "Replace the left- and right-hand inner side liners with Duroxite® CCO 8/8.",
     "Replace the left- and right-hand outer side liners with 20 mm Hardox® 500 Tuf.",
     "Replace the upper protection plate with 25 mm Hardox® 500 Tuf.",
-    "Replace the inner strips on top with 30 mm Hardox® 450.",
-    "Replace the damaged structural plate on the bottom side with 20mm Strenx® 700."],
+    "Replace the RH and LH side structural plates with 25 mm Hardox® 500 Tuf.",
+    "Replace eighteen (18) heel shrouds.",
+    "Replace twelve (12) shrouds.",
+    "Replace the lip with 120 mm Strenx® 700 plate and GET kit.",
+    "Replace all CAT GETs on the lip and all other applicable locations with MTG GETs.",
+    "Replace the middle wear plate with a solid strip of 40 mm Hardox® 450 to increase wear resistance.",
+    "Replace the damaged curved structural plate with 25 mm Strenx® 700.",
+    "Replace the right- and left-hand heel-side wear plates with 20 mm Hardox® 500 Tuf.",
+    "Replace the right- and left-hand curved heel-side wear plates with 20 mm Hardox® 500 Tuf.",
+    "Replace the lip protection plate with 25 mm Hardox® 500 Tuf."],
   DB793D:[
     "Replace all liners kits as per the attached image.",
     "Replace the damaged frames.",
@@ -334,7 +370,7 @@ function safeName(s){ return String(s).replace(/[\\/:*?"<>|]+/g," ").replace(/\s
    Data model
    ============================================================ */
 function newJob(){
-  const plates={}; COMPONENTS.forEach(c=>plates[c]=STATEMENTS[c].map(t=>({t,on:false,custom:false})));
+  const plates={}; COMPONENTS.forEach(c=>plates[c]=STATEMENTS[c].map(t=>({t,o:t,on:false,custom:false})));
   return {
     v:2, createdAt:Date.now(), updatedAt:Date.now(), category:"bucket",
     header:{customer:"KCC - SKM", contact:"", make:"CATERPILLAR", model:"", item:"", assetId:"", event:"", jobNo:"", desc:"",
@@ -349,7 +385,13 @@ function normalize(j){
   if(!CATS[j.category]) j.category="bucket";
   j.header=Object.assign(b.header,j.header||{});
   j.cond=Object.assign(b.cond,j.cond||{});
-  COMPONENTS.forEach(c=>{ if(!Array.isArray(j.cond.plates[c])) j.cond.plates[c]=b.cond.plates[c]; });
+  COMPONENTS.forEach(c=>{ if(!Array.isArray(j.cond.plates[c])) j.cond.plates[c]=b.cond.plates[c];
+    const L=j.cond.plates[c], tpl=STATEMENTS[c], ret=RETIRED[c]||[];
+    L.forEach(s=>{ if(!s.custom&&s.o==null&&(tpl.includes(s.t)||ret.includes(s.t))) s.o=s.t; });
+    j.cond.plates[c]=L.filter(s=>!(ret.includes(s.o)&&!s.on));
+    const have=new Set(j.cond.plates[c].map(s=>s.o).filter(Boolean));
+    tpl.forEach(t=>{ if(!have.has(t)) j.cond.plates[c].push({t,o:t,on:false,custom:false}); });
+  });
   j.wip=Object.assign(b.wip,j.wip||{});
   return j;
 }
@@ -679,7 +721,7 @@ function renderMain(){
       <button class="btn primary" id="newJobBtn2">+ New job</button></div>`;
     $("#newJobBtn2").onclick=createJob; return;
   }
-  area.innerHTML=`<div class="topbar"><button class="btn small mOnly" data-nav="1" aria-label="Jobs">☰</button><h1>${esc(j.header.jobNo||"New job")} <span class="muted" style="font-weight:400">${esc(j.header.desc||"")}</span></h1>
+  area.innerHTML=`<div class="topbar"><button class="btn small mOnly" data-nav="1" aria-label="Jobs">☰</button><h1><input class="jobno-top" data-f="header.jobNo" value="${esc(j.header.jobNo||"")}" placeholder="Job number" title="Click to edit the job number" autocomplete="off" size="${Math.max(10,(j.header.jobNo||"").length+1)}"><span class="muted topdesc" style="font-weight:400">${esc(j.header.desc||"")}</span></h1>
     <div class="tabs" id="tabs"></div>
     <button class="btn small mOnly" data-prev="1">${document.getElementById("app").classList.contains("showprev")?"✎ Edit":"👁 Preview"}</button>
     <button class="btn small" data-dup="1" title="New job with the same category, customer, statements and sign-off — no photos">⧉ Duplicate</button>
@@ -765,13 +807,19 @@ function renderEditor(){
     if(cat.bore) h+=`<div class="card"><h2><span class="num">4</span>Line Boring Works <span class="lock">🔒 fixed for ${esc(cat.label)}</span></h2>
       <div class="locked">${esc(FIXED_BORE_LEAD)}<ul style="margin:4px 0 0">${cat.bore.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div></div>`;
     else h+=`<div class="card"><h2><span class="num">4</span>Line Boring Works</h2><div class="locked" style="margin-bottom:10px">${esc(TXT_BORE)}</div>
+      <div class="sugg" style="margin:0 0 12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px">
+        <span class="muted">Suggested line boring:</span>
+        <select id="boreSug">${(()=>{const m=(j.header.model||"")+" "+(j.header.desc||"")+" "+(j.header.item||"");const pre=(BORE_SUGGEST.find(x=>x.re&&x.re.test(m))||{}).id;
+          return `<option value="">— choose machine —</option>`+BORE_SUGGEST.map(x=>`<option value="${x.id}" ${x.id===pre?"selected":""}>${esc(x.label)} · ${x.rows.map(r=>r[0]+"×Ø"+r[1]+"×"+r[2]).join(", ")}</option>`).join("");})()}</select>
+        <button class="btn small" id="addSug">Add suggested lines</button></div>
       ${c.boring.map((r,i)=>`<div class="bor">
         <label class="f">No. of holes<input type="number" min="1" step="1" data-f="cond.boring.${i}.n" data-num="int" value="${esc(r.n)}"></label>
         <label class="f">Diameter (mm)<input type="number" min="0" step="any" data-f="cond.boring.${i}.d" data-num="1" value="${esc(r.d)}"></label>
         <label class="f">Thickness (mm)<input type="number" min="0" step="any" data-f="cond.boring.${i}.t" data-num="1" value="${esc(r.t)}"></label>
         <button class="btn small danger" data-delbore="${i}">Remove</button>
         <div class="out" id="bo-${i}">${esc(boreLine(r)||"Enter holes, diameter and thickness")}</div></div>`).join("")}
-      <button class="btn small" id="addBore">+ Add Line</button>${c.boring.length?"":` <span class="muted" style="font-size:12px">No lines → report prints “No line boring required.”</span>`}</div>`;
+      <button class="btn small" id="addBore">+ Add Line</button>
+${c.boring.length?"":` <span class="muted" style="font-size:12px">No lines → report prints “No line boring required.”</span>`}</div>`;
     h+=`<div class="card"><h2><span class="num">5</span>Welding &amp; Quality Control <span class="lock">🔒 fixed text</span></h2><div class="locked">${esc(TXT_NDT)}<ul style="margin:4px 0 0">${NDT_ITEMS.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div></div>`;
     h+=`<div class="card"><h2><span class="num">6</span>Exclusions / Supplied by Client <span class="lock">editable · one bullet per line</span></h2><textarea rows="3" data-f="cond.exclusions">${esc(c.exclusions)}</textarea>
       <div style="margin-top:6px"><a href="#" id="resetExcl" style="font-size:12px">Reset to standard text</a></div></div>`;
@@ -892,7 +940,11 @@ document.addEventListener("click",async e=>{
   if(d.addstmt){ j.cond.plates[d.addstmt].push({t:"Replace the ",on:true,custom:true}); scheduleSave(curId); renderEditor(); renderPreview();
     const ts=document.querySelectorAll(`textarea[data-f^="cond.plates.${d.addstmt}."]`); const last=ts[ts.length-1]; if(last){ last.focus(); last.setSelectionRange(last.value.length,last.value.length);} return; }
   if(d.delstmt){ const [k,i]=d.delstmt.split("|"); j.cond.plates[k].splice(+i,1); scheduleSave(curId); renderEditor(); renderPreview(); return; }
-  if(d.resetstmt){ const [k,i]=d.resetstmt.split("|"); const orig=STATEMENTS[k][+i]; if(orig!=null){ j.cond.plates[k][+i].t=orig; scheduleSave(curId); renderEditor(); renderPreview(); } return; }
+  if(d.resetstmt){ const [k,i]=d.resetstmt.split("|"); const it=j.cond.plates[k][+i], orig=it&&(it.o!=null?it.o:STATEMENTS[k][+i]); if(orig!=null){ j.cond.plates[k][+i].t=orig; scheduleSave(curId); renderEditor(); renderPreview(); } return; }
+  if(t.id==="addSug"){ const sel=document.getElementById("boreSug"); const sg=BORE_SUGGEST.find(x=>x.id===(sel&&sel.value));
+    if(!sg){ toast("Choose the machine first"); return; }
+    j.cond.boring=j.cond.boring.filter(r=>boreLine(r)); sg.rows.forEach(([n,d,t2])=>j.cond.boring.push({n,d,t:t2}));
+    scheduleSave(curId); renderEditor(); renderPreview(); toast("Suggested lines added — edit if needed"); return; }
   if(t.id==="addBore"){ j.cond.boring.push({n:"",d:"",t:""}); scheduleSave(curId); renderEditor(); renderPreview();
     const ns=document.querySelectorAll('[data-f$=".n"][data-num]'); if(ns.length) ns[ns.length-1].focus(); return; }
   if(d.delbore!==undefined){ j.cond.boring.splice(+d.delbore,1); scheduleSave(curId); renderEditor(); renderPreview(); return; }
@@ -924,7 +976,10 @@ document.addEventListener("input",e=>{
   setPath(j,t.dataset.f,v);
   if(t.tagName==="TEXTAREA"&&t.rows===1) autoGrow(t);
   const m=t.dataset.f.match(/^cond\.boring\.(\d+)\./); if(m){ const o=document.getElementById("bo-"+m[1]); if(o) o.textContent=boreLine(j.cond.boring[+m[1]])||"Enter holes, diameter and thickness"; }
-  if(t.dataset.f.startsWith("header.")){ if(t.dataset.f==="header.jobNo"||t.dataset.f==="header.desc"){ renderList(); const h=document.querySelector(".topbar h1"); if(h) h.innerHTML=`${esc(j.header.jobNo||"New job")} <span class="muted" style="font-weight:400">${esc(j.header.desc||"")}</span>`; } }
+  if(t.dataset.f.startsWith("header.")){ if(t.dataset.f==="header.jobNo"||t.dataset.f==="header.desc"){ renderList();
+      document.querySelectorAll('[data-f="'+t.dataset.f+'"]').forEach(x=>{ if(x!==t) x.value=v; });
+      const tj=document.querySelector(".topbar .jobno-top"); if(tj) tj.size=Math.max(10,(j.header.jobNo||"").length+1);
+      const td=document.querySelector(".topbar .topdesc"); if(td) td.textContent=j.header.desc||""; } }
   scheduleSave(curId); renderPreview();
 });
 ["dragover","dragenter"].forEach(ev=>document.addEventListener(ev,e=>{ const d=e.target.closest&&e.target.closest("[data-drop]"); if(d){ e.preventDefault(); d.classList.add("hover"); } }));
