@@ -249,17 +249,26 @@ const BORE_SUGGEST = [
   {id:"EX1200", label:"Hitachi EX1200 BH — Bucket", re:/1200/i, rows:[[2,170,130],[2,190,140]]},
   {id:"ZX870",  label:"Hitachi ZX870 BH — Bucket", re:/870/i, rows:[[2,170,100],[2,160,85]]},
   {id:"ZX470",  label:"Hitachi ZX470 BH — Bucket", re:/470/i, rows:[[4,130,70]]},
+  {id:"333BH",  label:"CAT 333 BH — Bucket", re:/\b333\b/i, rows:[[4,200,100],[4,230,130]]},
+  {id:"980",    label:"CAT 980 — Loader Bucket", re:/\b980/i, rows:[[4,75,55],[4,90,60]]},
+  {id:"992K",   label:"CAT 992K — Loader Bucket", re:/992/i, rows:[[4,225,95],[4,150,100]]},
+  {id:"950GC",  label:"CAT 950GC — Loader Bucket", re:/\b950/i, rows:[[2,85,40],[4,60,50]]},
+  {id:"LH621",  label:"Sandvik LH621 — Loader Bucket", re:/LH\s*621/i, rows:[[6,155,90]]},
+  {id:"LH517",  label:"Sandvik LH517i — Loader Bucket", re:/LH\s*517/i, rows:[[2,155.2,83],[4,155.2,98]]},
+  {id:"D10",    label:"CAT D10 — Dozer Blade", re:/\bD\s*10/i, rows:[[4,94,66],[4,91,67],[4,56,60]]},
+  {id:"D11",    label:"CAT D11 — Dozer Blade", re:/\bD\s*11/i, rows:[[4,100,63],[4,102,80],[4,58,60]]},
+  {id:"834H",   label:"CAT 834H — Wheel Dozer Blade", re:/834/i, rows:[[4,70,60],[2,60,40]]},
   {id:"6060FSV",label:"CAT 6060 FS — Visor", re:/6060\s*-?\s*FS/i, rows:[[2,205,170],[2,180,100]]},
   {id:"6060FSB",label:"CAT 6060 FS — Backwall", rows:[[4,205,100],[4,140,100],[2,325,260]]},
   {id:"6030FSV",label:"CAT 6030 FS — Visor", re:/6030\s*-?\s*FS/i, rows:[[2,170,230],[2,130,100]]},
   {id:"6030FSB",label:"CAT 6030 FS — Backwall", rows:[[4,170,70],[2,260,260],[2,165,70]]},
 ];
-const COMPONENTS = ["Visor","Backwall","Bucket","DB793D","DB777"];
-const COMP_LABEL = {Visor:"Visor",Backwall:"Backwall",Bucket:"Bucket Backhoe",DB793D:"Dump Body 793D",DB777:"Dump Body 777"};
+const COMPONENTS = ["Visor","Backwall","Bucket","Loader","Dozer","DB793D","DB777"];
+const COMP_LABEL = {Visor:"Visor",Backwall:"Backwall",Bucket:"Bucket Backhoe",Loader:"Bucket Loader",Dozer:"Dozer Blade",DB793D:"Dump Body 793D",DB777:"Dump Body 777"};
 const FIXED_BORE_LEAD = "Carry out line boring for eight (8) holes to restore alignment and tolerances:";
 /* Job categories: decide which Section 2 statement sets show, and the fixed parts of dump body reports */
 const CATS = {
-  bucket:{label:"Bucket / Visor / Backwall", comps:["Visor","Backwall","Bucket"]},
+  bucket:{label:"Buckets / Visor / Backwall / Dozer Blade", comps:["Visor","Backwall","Bucket","Loader","Dozer"]},
   db793d:{label:"Dump Body 793D", comps:["DB793D"], item:"793D Dump Body", model:"793D",
           layout:{src:"layout_793d.jpg",w:1205,h:375},
           bore:["Four (4) holes: Ø 129.2 mm, thickness 65 mm","Four (4) holes: Ø 114.25 mm, thickness 55 mm"]},
@@ -319,6 +328,34 @@ const STATEMENTS = {
     "Replace the right- and left-hand heel-side wear plates with 20 mm Hardox® 500 Tuf.",
     "Replace the right- and left-hand curved heel-side wear plates with 20 mm Hardox® 500 Tuf.",
     "Replace the lip protection plate with 25 mm Hardox® 500 Tuf."],
+  Loader:[
+    "Replace the lip assembly and GET (Ground Engaging Tools).",
+    "Replace the lip with 40 mm Hardox® 450.",
+    "Replace the right- and left-hand side cutters with 50 mm Strenx® 700 plates.",
+    "Replace the damaged structural floor plate with 16 mm Hardox® 500 Tuf.",
+    "Replace the structure bottom with 25 mm Hardox® 500 Tuf.",
+    "Replace the inside bottom floor liners with 16 mm Duroxite® CCO 8/8.",
+    "Replace the outside bottom floor liners with 20 mm Hardox® 500 Tuf.",
+    "Replace the right- and left-hand side walls with 12 mm Hardox® 500 Tuf.",
+    "Replace the right- and left-hand inner side wear plates with 16 mm Hardox® 500 Tuf.",
+    "Replace the right- and left-hand outer side liners with 16 mm Duroxite® CCO 8/8.",
+    "Replace the outer liner strips on the lip with 50 mm Hardox® 450.",
+    "Install a lip protection plate with 20 mm Hardox® 500 Tuf.",
+    "Replace the damaged upper structural plate with 10 mm plate.",
+    "Replace ten (10) shrouds.",
+    "Replace the heel shrouds."],
+  Dozer:[
+    "Replace the damaged upper structural mesh with 16 mm Hardox® plates.",
+    "Replace the damaged upper hinge protection plate with 10 mm Hardox® plates.",
+    "Replace the damaged structure plate under the cutting edge with 40 mm Strenx® 700 plates, drilled.",
+    "Replace the curved liners with Duroxite® CCO 10/10.",
+    "Replace the right- and left-hand side structural plates with 40 mm Hardox® plates.",
+    "Replace the inner right- and left-hand side liners with Duroxite® CCO 10/10.",
+    "Replace the outer right- and left-hand side liners with 20 mm Hardox® plates.",
+    "Replace the middle cutting edge with 40 mm Hardox® plates.",
+    "Replace the damaged liners on the cutting edge with 40 mm Hardox® plates, drilled and assembled with the required bolts.",
+    "Replace the outer bottom strips with 30 mm Hardox® plates.",
+    "Manufacture a new trunnion to support blade movement."],
   DB793D:[
     "Replace all liners kits as per the attached image.",
     "Replace the damaged frames.",
@@ -385,7 +422,8 @@ function normalize(j){
   if(!CATS[j.category]) j.category="bucket";
   j.header=Object.assign(b.header,j.header||{});
   j.cond=Object.assign(b.cond,j.cond||{});
-  COMPONENTS.forEach(c=>{ if(!Array.isArray(j.cond.plates[c])) j.cond.plates[c]=b.cond.plates[c];
+  const freshPlates=newJob().cond.plates; if(!j.cond.plates||typeof j.cond.plates!=="object") j.cond.plates={};
+  COMPONENTS.forEach(c=>{ if(!Array.isArray(j.cond.plates[c])) j.cond.plates[c]=freshPlates[c];
     const L=j.cond.plates[c], tpl=STATEMENTS[c], ret=RETIRED[c]||[];
     L.forEach(s=>{ if(!s.custom&&s.o==null&&(tpl.includes(s.t)||ret.includes(s.t))) s.o=s.t; });
     j.cond.plates[c]=L.filter(s=>!(ret.includes(s.o)&&!s.on));
