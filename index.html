@@ -263,12 +263,15 @@ const BORE_SUGGEST = [
   {id:"6030FSV",label:"CAT 6030 FS — Visor", re:/6030\s*-?\s*FS/i, rows:[[2,170,230],[2,130,100]]},
   {id:"6030FSB",label:"CAT 6030 FS — Backwall", rows:[[4,170,70],[2,260,260],[2,165,70]]},
 ];
-const COMPONENTS = ["Visor","Backwall","Bucket","Loader","Dozer","DB793D","DB777"];
-const COMP_LABEL = {Visor:"Visor",Backwall:"Backwall",Bucket:"Bucket Backhoe",Loader:"Bucket Loader",Dozer:"Dozer Blade",DB793D:"Dump Body 793D",DB777:"Dump Body 777"};
+const COMPONENTS = ["Visor","Backwall","Bucket","Loader","Dozer","DB745","DB793D","DB777"];
+const COMP_LABEL = {Visor:"Visor",Backwall:"Backwall",Bucket:"Bucket Backhoe",Loader:"Bucket Loader",Dozer:"Dozer Blade",DB745:"Dump Body 745C",DB793D:"Dump Body 793D",DB777:"Dump Body 777"};
 const FIXED_BORE_LEAD = "Carry out line boring for eight (8) holes to restore alignment and tolerances:";
 /* Job categories: decide which Section 2 statement sets show, and the fixed parts of dump body reports */
 const CATS = {
   bucket:{label:"Buckets / Visor / Backwall / Dozer Blade", comps:["Visor","Backwall","Bucket","Loader","Dozer"]},
+  db745:{label:"Dump Body 745C", comps:["DB745"], item:"745C Dump Body", model:"745C",
+          layout:{src:"layout_745c.jpg",w:806,h:1049},
+          bore:["Four (4) holes: Ø 76 mm, thickness 45 mm","Four (4) holes: Ø 57 mm, thickness 30 mm"]},
   db793d:{label:"Dump Body 793D", comps:["DB793D"], item:"793D Dump Body", model:"793D",
           layout:{src:"layout_793d.jpg",w:1205,h:375},
           bore:["Four (4) holes: Ø 129.2 mm, thickness 65 mm","Four (4) holes: Ø 114.25 mm, thickness 55 mm"]},
@@ -356,6 +359,12 @@ const STATEMENTS = {
     "Replace the damaged liners on the cutting edge with 40 mm Hardox® plates, drilled and assembled with the required bolts.",
     "Replace the outer bottom strips with 30 mm Hardox® plates.",
     "Manufacture a new trunnion to support blade movement."],
+  DB745:[
+    "Replace all liner kits as per the attached schedule and drawing.",
+    "Replace the structural outer side plates, right-hand and left-hand sides, with 10 mm Strenx® 700.",
+    "Replace the damaged frames.",
+    "Replace the bottom tube with 10 mm Hardox® 500 Tuf.",
+    "Replace the damaged strips with 12 mm Strenx® 700 plates."],
   DB793D:[
     "Replace all liners kits as per the attached image.",
     "Replace the damaged frames.",
@@ -790,7 +799,7 @@ function catOf(j){ return CATS[j.category]||CATS.bucket; }
 const CONTACT_RULES = [
   {cust:/KCC/i, list:[
     {name:"Hervé Kabangu",   test:(m,cust)=>/KTO/i.test(cust)||/\bUG\b|underground|epiroc|sandvi|\bLH\s*\d|\b950/i.test(m)},
-    {name:"Jacques Lunda",   test:(m,cust,cat)=>cat==="db793d"||cat==="db777"||/\b(745|777|793)|dump/i.test(m)},
+    {name:"Jacques Lunda",   test:(m,cust,cat)=>cat==="db745"||cat==="db793d"||cat==="db777"||/\b(745|777|793)|dump/i.test(m)},
     {name:"Chicco Samba",    test:m=>/992/i.test(m)},
     {name:"Gustav Du Preez", test:m=>/\bD\s*(8|9|10|11)(?![0-9])|\b980|ZX\s*-?\s*(470|870)|\b(470|870)\b|dozer|blade/i.test(m)},
     {name:"Alain Mukoj",     test:m=>/60(60|30|15)|visor|backwall/i.test(m)}]},
