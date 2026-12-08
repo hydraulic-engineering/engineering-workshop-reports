@@ -782,9 +782,42 @@ function datalists(){ // suggestions from earlier jobs
   const vals=k=>[...new Set(Object.values(JOBS).map(j=>(j.header[k]||"").trim()).filter(Boolean))].sort();
   const names=[...new Set(Object.values(JOBS).flatMap(j=>[j.cond.inspector,j.cond.approver]).map(s=>(s||"").trim()).filter(Boolean))].sort();
   const dl=(id,a)=>`<datalist id="${id}">${a.map(v=>`<option value="${esc(v)}">`).join("")}</datalist>`;
-  return dl("dl-customer",vals("customer"))+dl("dl-contact",vals("contact"))+dl("dl-make",vals("make"))+dl("dl-model",vals("model"))+dl("dl-names",names);
+  return dl("dl-customer",[...new Set([...vals("customer"),...KNOWN_CUSTOMERS])].sort())+dl("dl-contact",[...new Set([...vals("contact"),...CONTACT_RULES.flatMap(r=>r.list.map(c=>c.name))])].sort())+dl("dl-make",vals("make"))+dl("dl-model",vals("model"))+dl("dl-names",names);
 }
 function catOf(j){ return CATS[j.category]||CATS.bucket; }
+/* Customer contacts — filled automatically from customer + machine (always editable).
+   KCC list from the KCC contact sheet; MUMI and Frontier from the latest condition reports. */
+const CONTACT_RULES = [
+  {cust:/KCC/i, list:[
+    {name:"Hervé Kabangu",   test:(m,cust)=>/KTO/i.test(cust)||/\bUG\b|underground|epiroc|sandvi|\bLH\s*\d|\b950/i.test(m)},
+    {name:"Jacques Lunda",   test:(m,cust,cat)=>cat==="db793d"||cat==="db777"||/\b(745|777|793)|dump/i.test(m)},
+    {name:"Chicco Samba",    test:m=>/992/i.test(m)},
+    {name:"Gustav Du Preez", test:m=>/\bD\s*(8|9|10|11)(?![0-9])|\b980|ZX\s*-?\s*(470|870)|\b(470|870)\b|dozer|blade/i.test(m)},
+    {name:"Alain Mukoj",     test:m=>/60(60|30|15)|visor|backwall/i.test(m)}]},
+  {cust:/MUMI/i, list:[
+    {name:"Joseph Masango",  test:m=>/\b980|6030\s*-?\s*FS|arm/i.test(m)},
+    {name:"Johan Francis",   test:m=>/6015|\b333\b/i.test(m)},
+    {name:"Francis Banza",   test:()=>true}]},
+  {cust:/FRONTIER|ERG/i, list:[
+    {name:"Hervé Kabangu",   test:m=>/LH\s*\d|sandvi/i.test(m)},
+    {name:"Kamel Benamghar", test:m=>/1900/i.test(m)},
+    {name:"Pieter Mocke",    test:()=>true}]},
+];
+const KNOWN_CUSTOMERS = ["KCC - SKM","KCC - KTO","MUMI","Frontier Mine"];
+function suggestContact(j){
+  const h=j.header||{}, cust=h.customer||"";
+  const rule=CONTACT_RULES.find(r=>r.cust.test(cust)); if(!rule) return "";
+  const m=[h.model,h.item,h.desc,h.assetId].join(" ");
+  const hit=rule.list.find(c=>c.test(m,cust,j.category)); return hit?hit.name:"";
+}
+function applyAutoContact(j){
+  const s=suggestContact(j), cur=(j.header.contact||"").trim();
+  if(!s||s===cur) return false;
+  if(cur && cur!==(j.header.contactAuto||"")) return false;   // user typed their own name — keep it
+  j.header.contact=s; j.header.contactAuto=s;
+  document.querySelectorAll('[data-f="header.contact"]').forEach(x=>{ if(document.activeElement!==x) x.value=s; });
+  return true;
+}
 function applyCategory(j,newCat){
   const o=catOf(j), n=CATS[newCat]; if(!n) return;
   if(!j.header.item||j.header.item===(o.item||"")) j.header.item=n.item||"";
@@ -997,7 +1030,7 @@ document.addEventListener("click",async e=>{
 document.addEventListener("change",e=>{
   const t=e.target, j=JOBS[curId]; if(!j) return;
   if(t.dataset.file){ addPhotos(t.dataset.file,t.files); t.value=""; return; }
-  if(t.dataset.cat){ applyCategory(j,t.value); scheduleSave(curId,200); renderList(); renderEditor(); renderPreview(); toast(catOf(j).label+" selected"); return; }
+  if(t.dataset.cat){ applyCategory(j,t.value); applyAutoContact(j); scheduleSave(curId,200); renderList(); renderEditor(); renderPreview(); toast(catOf(j).label+" selected"); return; }
   if(t.dataset.done){
     const k=t.dataset.done; j[k].done=t.checked;
     if(k==="wip"&&t.checked&&!j.header.complDate) j.header.complDate=todayStr();
@@ -1015,7 +1048,8 @@ document.addEventListener("input",e=>{
   setPath(j,t.dataset.f,v);
   if(t.tagName==="TEXTAREA"&&t.rows===1) autoGrow(t);
   const m=t.dataset.f.match(/^cond\.boring\.(\d+)\./); if(m){ const o=document.getElementById("bo-"+m[1]); if(o) o.textContent=boreLine(j.cond.boring[+m[1]])||"Enter holes, diameter and thickness"; }
-  if(t.dataset.f.startsWith("header.")){ if(t.dataset.f==="header.jobNo"||t.dataset.f==="header.desc"){ renderList();
+  if(t.dataset.f.startsWith("header.")){ if(/^header\.(customer|model|item|desc|assetId)$/.test(t.dataset.f)) applyAutoContact(j);
+    if(t.dataset.f==="header.jobNo"||t.dataset.f==="header.desc"){ renderList();
       document.querySelectorAll('[data-f="'+t.dataset.f+'"]').forEach(x=>{ if(x!==t) x.value=v; });
       const tj=document.querySelector(".topbar .jobno-top"); if(tj) tj.size=Math.max(10,(j.header.jobNo||"").length+1);
       const td=document.querySelector(".topbar .topdesc"); if(td) td.textContent=j.header.desc||""; } }
